@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: ai-automation-orchestrator
+    env: python
+    buildCommand: "pip install --upgrade pip && pip install httpx fastapi uvicorn anthropic"
+    startCommand: "python -u orchestrator.py"
+    plan: free
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        scope: run
+        value: ""
+      - key: PORT
+        value: "9000"
+    healthCheckPath: /status

@@ -1,0 +1,104 @@
+version: '3.8'
+
+services:
+  chatbot:
+    build:
+      context: .
+      dockerfile: Dockerfile.chatbot
+    ports:
+      - "8000:8000"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      CHATBOT_PORT: 8000
+    volumes:
+      - chatbot_data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  workflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.workflow
+    ports:
+      - "8001:8001"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      WORKFLOW_PORT: 8001
+    volumes:
+      - workflow_data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  content:
+    build:
+      context: .
+      dockerfile: Dockerfile.content
+    ports:
+      - "8002:8002"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      CONTENT_PORT: 8002
+    volumes:
+      - content_data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  documents:
+    build:
+      context: .
+      dockerfile: Dockerfile.documents
+    ports:
+      - "8003:8003"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      DOCUMENTS_PORT: 8003
+    volumes:
+      - documents_data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  orchestrator:
+    build:
+      context: .
+    ports:
+      - "9000:9000"
+    depends_on:
+      - chatbot
+      - workflow
+      - content
+      - documents
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      CHATBOT_URL: http://chatbot:8000
+      WORKFLOW_URL: http://workflow:8001
+      CONTENT_URL: http://content:8002
+      DOCUMENTS_URL: http://documents:8003
+      ORCHESTRATOR_PORT: 9000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  chatbot_data:
+  workflow_data:
+  content_data:
+  documents_data:

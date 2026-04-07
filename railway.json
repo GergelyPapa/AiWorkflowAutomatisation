@@ -1,0 +1,15 @@
+{
+  "$schema": "https://railway.app/schema.json",
+  "build": {
+    "builder": "dockerfile"
+  },
+  "deploy": {
+    "startCommand": "python -u orchestrator.py",
+    "restartPolicyCondition": "on-failure",
+    "restartPolicyMaxRetries": 5
+  },
+  "environmentVariables": {
+    "PORT": "9000",
+    "ANTHROPIC_API_KEY": ""
+  }
+}
